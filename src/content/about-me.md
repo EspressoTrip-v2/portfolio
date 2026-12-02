@@ -30,7 +30,7 @@ Juan's background is in electrical engineering. He still approaches software the
 
 ### Alpha7x: Lead Backend Engineer (June 2026 – present)
 
-**Employment:** Permanent, remote. He leads a team of 2–3 engineers.
+**Employment:** Contract, remote. He leads a team of 2–3 engineers.
 
 **Company:** Alpha7x builds trust infrastructure for mortgage assets: a platform where AI agents run quality-control checks on mortgage loans (post-close QC, appraisal review, post-settlement checks), and people review the evidence, policies and accuracy of those checks.
 

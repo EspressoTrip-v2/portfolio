@@ -125,7 +125,7 @@ export const experience: Role[] = [
     start: "Jun 2026",
     end: "Present",
     location: "Plettenberg Bay, ZA",
-    engagement: "Permanent · Remote",
+    engagement: "Contract · Remote",
     team: "Leading a team of 2–3 engineers",
     blurb: "Trust infrastructure for mortgage assets.",
     highlights: [
