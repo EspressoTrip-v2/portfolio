@@ -15,6 +15,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   poweredByHeader: false,
   experimental: {
+    agentUpgrade: "security",
     // Turbopack's persistent cache served the previous globals.css after the theme changed:
     // Vercel restores .next/cache between deploys and the Tailwind loader output came back stale.
     turbopackFileSystemCacheForBuild: false,
