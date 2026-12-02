@@ -1,4 +1,4 @@
-import { earlier, earlierNote, profile, projects, skillGroups } from "@/content/profile";
+import { earlier, earlierNote, experience, profile, projects, skillGroups } from "@/content/profile";
 import { type CvRoleRecord, cvIdentity, factBank } from "./factBank";
 import type { CvBullet, TailoredCv } from "./schema";
 
@@ -52,11 +52,14 @@ export function assembleCv(
     earlierNote,
     education: cvIdentity.education,
     languages: cvIdentity.languages,
-    portfolio: projects.map((project) => ({
-      name: project.name,
-      href: project.href,
-      description: project.description,
-    })),
+    // A project that is also a role (WrenchEase) is already under Experience, so the CV lists it once.
+    portfolio: projects
+      .filter((project) => !experience.some((role) => role.company === project.name))
+      .map((project) => ({
+        name: project.name,
+        href: project.href,
+        description: project.description,
+      })),
   };
 }
 

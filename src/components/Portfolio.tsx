@@ -5,11 +5,20 @@ import { MarkerList } from "./ui/CableMarker";
 import { Link } from "./ui/Link";
 import { Rivets } from "./ui/RatingPlate";
 
+function onGitHub(href: string) {
+  return href.startsWith("https://github.com/");
+}
+
 /** Projects as nameplates riveted to the steel. */
 export function Portfolio() {
   return (
-    <Section id="work" title="Selected work" tilt={-0.8} intro="Public code and open-source contributions.">
-      <ul className="grid gap-6 md:grid-cols-3">
+    <Section
+      id="work"
+      title="Selected work"
+      tilt={-0.8}
+      intro="My own product, public code and open-source contributions."
+    >
+      <ul className="grid gap-6 md:grid-cols-2">
         {projects.map((project) => (
           <li
             key={project.name}
@@ -17,17 +26,22 @@ export function Portfolio() {
           >
             <Rivets />
             <h3 className="flex items-center gap-2 text-h3 font-extrabold font-stretch-[85%]">
-              <GitHub className="shrink-0 text-ink-2" />
+              {onGitHub(project.href) && <GitHub className="shrink-0 text-ink-2" />}
               {project.name}
             </h3>
             <p className="mt-3 flex-1 text-small text-ink-2">{project.description}</p>
             <div className="mt-5">
               <MarkerList label={`Technologies in ${project.name}`} items={project.stack} />
             </div>
-            <p className="mt-5">
+            <p className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
               <Link href={project.href} external>
-                View on GitHub
+                {onGitHub(project.href) ? "View on GitHub" : "Visit site"}
               </Link>
+              {project.demo && (
+                <Link href={project.demo} external>
+                  Try the demo
+                </Link>
+              )}
             </p>
           </li>
         ))}

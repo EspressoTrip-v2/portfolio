@@ -41,7 +41,10 @@ export type Project = {
   name: string;
   description: string;
   stack: string[];
+  /** A GitHub repository, or the project's own site. */
   href: string;
+  /** A live demo, for a project with its own site. */
+  demo?: string;
 };
 
 export type ServiceLane = "edge" | "core" | "worker";
@@ -96,7 +99,7 @@ export const profile = {
   lede: "I design event-driven backend platforms the way I wired boards: know the load, plan for the fault, label every circuit.",
   summary: [
     "Backend engineer with 12+ years of experience building software. My background is in electrical engineering, and I still approach systems the same way: understand the load, design for failure and document every circuit.",
-    "I work primarily in TypeScript on Node.js, with Go, Python and C++ where a problem calls for them. I specialise in distributed, event-driven architecture: multi-tenant platforms, multi-region data sync infrastructure, typed service contracts, and the observability and cost visibility that keep them dependable. I have led ground-up platform rebuilds and supported large multi-region production estates. I currently lead a TypeScript platform rebuild at Alpha7x.",
+    "I work primarily in TypeScript on Node.js, with Go, Python and C++ where a problem calls for them. I specialise in distributed, event-driven architecture: multi-tenant platforms, multi-region data sync infrastructure, typed service contracts, and the observability and cost visibility that keep them dependable. I have led ground-up platform rebuilds and supported large multi-region production estates. I currently lead a TypeScript platform rebuild at Alpha7x, and I am the founder of WrenchEase, a workshop management system for small vehicle repair workshops.",
   ],
   links: {
     email: {
@@ -159,6 +162,39 @@ export const experience: Role[] = [
         "Set engineering standards across services: Vitest with in-memory MongoDB, conventional commits with commitlint and Husky, and shared guidance for AI coding agents.",
       ],
     },
+  },
+  {
+    role: "Founder",
+    company: "WrenchEase",
+    links: [
+      { label: "getwrenchease.com", href: "https://www.getwrenchease.com" },
+      { label: "Try the demo", href: "https://demo.getwrenchease.com" },
+    ],
+    start: "Apr 2026",
+    end: "Present",
+    location: "Plettenberg Bay, ZA",
+    blurb: "Workshop management for small, independent vehicle repair workshops.",
+    cv: {
+      company:
+        "Workshop management for small, independent vehicle repair workshops. getwrenchease.com, with a live demo at demo.getwrenchease.com.",
+    },
+    highlights: [
+      "Designed and built the whole product: job cards from intake to invoice, stock that drops as parts are used, messages between admins and mechanics, invoices sent by email or WhatsApp, and white-label branding.",
+      'Designed it for mechanics who aren\'t confident with technology, on shared iPads used with gloved hands: name-and-PIN sign-in, large touch targets, plain words and "Show me how" walkthroughs for every part of the workshop.',
+      "Built it with Claude Code under my own plan, build, review and walkthrough workflow, with 250+ unit and Playwright browser tests on WebKit and Chromium and axe checks to WCAG 2.2 AA.",
+    ],
+    stack: [
+      "TypeScript",
+      "React",
+      "Vite",
+      "Tailwind CSS",
+      "TanStack Query",
+      "Radix UI",
+      "Vitest",
+      "Playwright",
+      "Docker",
+      "Kubernetes",
+    ],
   },
   {
     role: "Senior Backend Engineer",
@@ -616,6 +652,14 @@ export const languages = [
 ];
 
 export const projects: Project[] = [
+  {
+    name: "WrenchEase",
+    description:
+      "My own product: workshop management for small, independent vehicle repair workshops, from job card to invoice, with stock, messages between admins and mechanics, and each workshop's own branding. Built for shared iPads, with a live demo of the whole product.",
+    stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Playwright"],
+    href: "https://www.getwrenchease.com",
+    demo: "https://demo.getwrenchease.com",
+  },
   {
     name: "concept-application",
     description:

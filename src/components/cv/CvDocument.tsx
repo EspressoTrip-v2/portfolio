@@ -268,7 +268,7 @@ export function CvDocument({ cv, photoUrl }: { cv: TailoredCv; photoUrl: string 
           <View key={role.id} style={s.role}>
             <View style={s.roleHeader} wrap={false} minPresenceAhead={36}>
               <View style={s.circuit}>
-                <View style={i === 0 && role.dates.includes("Present") ? [s.circuitTag, s.liveTag] : s.circuitTag}>
+                <View style={role.dates.includes("Present") ? [s.circuitTag, s.liveTag] : s.circuitTag}>
                   <Text style={s.circuitText}>C{cv.roles.length - i}</Text>
                 </View>
               </View>
@@ -326,11 +326,11 @@ export function CvDocument({ cv, photoUrl }: { cv: TailoredCv; photoUrl: string 
           </View>
         </View>
 
-        <SectionTape tilt={0.7}>Open source</SectionTape>
+        <SectionTape tilt={0.7}>Projects</SectionTape>
         {cv.portfolio.map((project) => (
           <View key={project.name} style={s.item} wrap={false}>
             <Link src={project.href} style={[s.itemTitle, s.link]}>
-              {project.href.replace(/^https:\/\/github\.com\//, "github.com/")}
+              {project.href.replace(/^https:\/\/(www\.)?/, "")}
             </Link>
             <Text style={s.itemSub}>{project.description}</Text>
           </View>

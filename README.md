@@ -42,9 +42,9 @@ After adding a custom domain, either make it the production domain in Vercel or 
 
 All copy lives in `src/content/profile.ts`, which covers the profile, experience, case study, principles, skills and projects. Section names and their order live in `src/content/navigation.ts`, which drives both the nav and the command palette.
 
-- **Add a portfolio project:** append to `projects` with a `name`, `description`, `stack` and `href`. Projects render as equal cards, three to a row.
+- **Add a portfolio project:** append to `projects` with a `name`, `description`, `stack` and `href`. A GitHub `href` shows "View on GitHub"; any other site shows "Visit site", and an optional `demo` adds "Try the demo". Projects render as equal cards, two to a row.
 - **Company links:** set `links` on an `experience` entry. Each link renders with an external-link arrow.
-- **Distribution board:** the hero shows one breaker per `experience` role, oldest on the left; the role with `end: "Present"` is the one left switched on. Each breaker's readout uses the role's `metric` (or its `blurb`) and links to that role in Journey. Set `contractUntil` on a role to note contract work after it.
+- **Distribution board:** the hero shows one breaker per `experience` role, oldest on the left; the newest role with `end: "Present"` is the one left switched on, so list roles newest first. Each breaker's readout uses the role's `metric` (or its `blurb`) and links to that role in Journey. Set `contractUntil` on a role to note contract work after it.
 - **Availability badge:** set `profile.available` and `profile.availability`.
 - **Portrait:** replace `public/juan.jpg`. It appears in the About section.
 

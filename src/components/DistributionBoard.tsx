@@ -6,7 +6,8 @@ import { Screws } from "./ui/Enclosure";
 
 // Oldest job on the left, like circuits added to a board over the years.
 const circuits = [...experience].reverse();
-const current = circuits.findIndex((role) => role.end === "Present");
+// With more than one current role, the newest one is left switched on.
+const current = circuits.findLastIndex((role) => role.end === "Present");
 
 // Power-up timing (seconds): busbar energises, then each breaker switches on in turn,
 // then the board settles with only the current job left on.
@@ -50,7 +51,7 @@ export function DistributionBoard() {
         style={touched ? undefined : { animation: `energise 0.7s var(--ease-out) ${BUS_AT}s both` }}
       />
 
-      <div className="grid grid-cols-4 gap-2 rounded-[3px] bg-rail p-2.5 sm:grid-cols-7 sm:gap-2.5 sm:p-3">
+      <div className="grid grid-cols-4 gap-2 rounded-[3px] bg-rail p-2.5 lg:grid-cols-8 sm:gap-2.5 sm:p-3">
         {circuits.map((circuit, i) => {
           const pressed = i === on;
           const leverAnimation = touched
