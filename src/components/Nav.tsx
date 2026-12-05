@@ -112,7 +112,7 @@ export function Nav() {
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
             aria-controls="mobile-menu"
-            className="grid size-10 place-items-center rounded-[4px] bg-[linear-gradient(var(--color-breaker),var(--color-breaker-shade))] shadow-[inset_0_0_0_1px_#9aa0a5,0_2px_0_#8b9095] lg:hidden"
+            className="grid size-11 place-items-center rounded-[4px] bg-[linear-gradient(var(--color-breaker),var(--color-breaker-shade))] shadow-[inset_0_0_0_1px_#9aa0a5,0_2px_0_#8b9095] lg:hidden"
           >
             <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
             <span aria-hidden className="relative block h-2.5 w-4">

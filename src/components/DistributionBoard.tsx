@@ -29,6 +29,11 @@ function shortCompany(company: string) {
   return company.replace("JourneyApps", "PowerSync").replace("A.C Whitcher", "Whitcher");
 }
 
+/** Lets a one-word name break between its capitalised parts ("Wrench-Ease") when a phone-width breaker is too narrow. */
+function breakable(name: string) {
+  return name.replace(/([a-z])([A-Z])/g, "$1\u00AD$2");
+}
+
 /** Juan's career as a distribution board: one breaker per role. Flip a breaker to read that circuit. */
 export function DistributionBoard() {
   const [on, setOn] = useState(current);
@@ -84,7 +89,9 @@ export function DistributionBoard() {
               <span className="mt-2 block text-data font-bold font-stretch-[78%] tabular-nums">
                 {circuit.start.slice(-4)}
               </span>
-              <span className="block text-data font-semibold leading-tight">{shortCompany(circuit.company)}</span>
+              <span className="block text-data font-semibold leading-tight hyphens-manual font-stretch-[88%]">
+                {breakable(shortCompany(circuit.company))}
+              </span>
             </button>
           );
         })}

@@ -148,7 +148,7 @@ export function Timeline() {
         >
           <motion.div
             style={{ scaleY: reduce ? 1 : current }}
-            className="h-full w-full origin-top rounded-full bg-red shadow-[0_0_10px_var(--color-red-hot)]"
+            className="h-full w-full origin-top rounded-full bg-red"
           />
         </div>
 

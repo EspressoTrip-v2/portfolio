@@ -64,7 +64,7 @@ export function Hero() {
 
           <div className="mt-8 lg:col-span-5 lg:mt-0 lg:pb-2">
             <p className="max-w-[30ch] text-lede font-medium text-pretty">{profile.lede}</p>
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <div data-keep-clear className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
               <Button variant="primary" href={CV_PDF_PATH} download={CV_FILE_NAME}>
                 Download CV (PDF)
               </Button>

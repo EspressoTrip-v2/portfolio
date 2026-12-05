@@ -230,6 +230,8 @@
   body {
     color: var(--color-ink);
     font-family: var(--font-sans);
+    /* No lone last words: lets the browser rebalance the last lines of every paragraph. */
+    text-wrap: pretty;
     /* Brushed galvanised plate: fine vertical grain over a soft vertical sheen */
     background:
       repeating-linear-gradient(90deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
@@ -245,6 +247,22 @@
   :focus-visible {
     outline: 2px solid var(--focus, var(--color-ink));
     outline-offset: 2px;
+  }
+
+  /* Tailwind v4 leaves buttons on the default cursor; breakers, modules and tabs should feel switchable. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Scroll reveals (`data-reveal="waiting"`) start hidden only on screen with scripting on, so the
+ * content still shows with JavaScript off and in print.
+ */
+@media screen and (scripting: enabled) {
+  [data-reveal="waiting"] {
+    opacity: 0;
   }
 }
 

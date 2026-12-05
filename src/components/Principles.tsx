@@ -19,7 +19,8 @@ export function Principles() {
       <div
         ref={ref}
         className="chart-paper origin-top px-5 py-6 sm:px-8"
-        style={inView ? { animation: "swing-down 0.8s var(--ease-spring) both" } : { opacity: 0 }}
+        data-reveal={inView ? undefined : "waiting"}
+        style={inView ? { animation: "swing-down 0.8s var(--ease-spring) both" } : undefined}
       >
         <table className="w-full border-collapse text-left">
           <caption className="sr-only">Engineering principles and where they are proven</caption>

@@ -21,7 +21,6 @@ export default function Home() {
       </a>
       <Nav />
       <CommandPalette />
-      <ChatWidget />
       <main>
         <Hero />
         <About />
@@ -32,6 +31,8 @@ export default function Home() {
         <Portfolio />
         <Contact />
       </main>
+      {/* After the main content, so keyboard users reach the hero's buttons before the chat launcher. */}
+      <ChatWidget />
     </>
   );
 }

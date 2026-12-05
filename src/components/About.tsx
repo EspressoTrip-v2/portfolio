@@ -43,7 +43,7 @@ export function About() {
           </div>
         </figure>
 
-        <div className="grid items-stretch gap-8 md:col-span-12 md:grid-cols-2">
+        <div data-keep-clear className="grid items-stretch gap-8 md:col-span-12 md:grid-cols-2">
           <RatingPlate label="Background" title="Background" rows={background} className="text-small" />
           <RatingPlate label="Working terms" title="Working terms" rows={terms} className="text-small" />
         </div>

@@ -16,17 +16,26 @@ const OPENED_KEY = "portfolio-chat:opened";
 const ARRIVE_AFTER_MS = 3000;
 // The bottom-right area the full intercom and greeting occupy.
 const CORNER = { width: 440, height: 230 };
+// How long the greeting stays up, counted from when it first shows.
+const GREETING_MS = 12_000;
+// Below this width the greeting bubble would cover the hero's buttons, so phones get the lamp alone.
+const GREETING_MIN_WIDTH = "(min-width: 640px)";
 
-/** True when the hero board isn't sitting in the bottom-right corner, so the full intercom won't cover it. */
+/**
+ * True when nothing that must stay readable sits in the bottom-right corner: the hero board,
+ * or anything marked `data-keep-clear` (calls to action, the working terms). Otherwise the
+ * intercom shrinks to its lamp and the greeting waits.
+ */
 function cornerIsClear() {
-  const board = document.querySelector("[data-hero-board]");
-  if (!board) return true;
-  const r = board.getBoundingClientRect();
-  return !(
-    r.right > window.innerWidth - CORNER.width &&
-    r.bottom > window.innerHeight - CORNER.height &&
-    r.top < window.innerHeight
-  );
+  const keepClear = document.querySelectorAll("[data-hero-board], [data-keep-clear]");
+  return Array.from(keepClear).every((element) => {
+    const r = element.getBoundingClientRect();
+    return !(
+      r.right > window.innerWidth - CORNER.width &&
+      r.bottom > window.innerHeight - CORNER.height &&
+      r.top < window.innerHeight
+    );
+  });
 }
 
 function readFlag(key: string) {
@@ -175,7 +184,7 @@ export function ChatWidget() {
     const timer = window.setTimeout(
       () => {
         setArrived(true);
-        setGreeting(!readFlag(GREETED_KEY));
+        setGreeting(!readFlag(GREETED_KEY) && window.matchMedia(GREETING_MIN_WIDTH).matches);
         setCalling(!readFlag(OPENED_KEY));
       },
       reduce ? 0 : ARRIVE_AFTER_MS,
@@ -189,12 +198,14 @@ export function ChatWidget() {
   }, []);
 
   // The greeting has done its job after a few seconds on screen; leave just the lamp so it doesn't cover the page.
+  // The clock starts the first time it shows and isn't reset when scrolling hides and shows it again.
   const greetingVisible = greeting && roomy;
+  const greetingTimer = useRef<number | null>(null);
   useEffect(() => {
-    if (!greetingVisible) return;
-    const timer = window.setTimeout(dismissGreeting, 12_000);
-    return () => window.clearTimeout(timer);
+    if (!greetingVisible || greetingTimer.current !== null) return;
+    greetingTimer.current = window.setTimeout(dismissGreeting, GREETING_MS);
   }, [greetingVisible, dismissGreeting]);
+  useEffect(() => () => window.clearTimeout(greetingTimer.current ?? undefined), []);
 
   useEffect(() => {
     if (!streaming) store(entries);

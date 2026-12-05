@@ -46,7 +46,7 @@ function Module({ service, selected, onSelect }: { service: Service; selected: b
 function Busbar() {
   return (
     <div className="relative py-2" role="img" aria-label="RabbitMQ event bus carrying typed events between services">
-      <div className="relative h-2.5 overflow-hidden rounded-[2px] bg-[linear-gradient(#e2562c,#b8361a)] shadow-[0_0_10px_rgb(255_81_70/0.35)]">
+      <div className="relative h-2.5 overflow-hidden rounded-[2px] bg-[linear-gradient(#e2562c,#b8361a)]">
         {[0, 0.9, 1.8].map((delay) => (
           <span
             key={delay}

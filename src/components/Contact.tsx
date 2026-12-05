@@ -17,17 +17,20 @@ export function Contact() {
           quick questions about my work.
         </p>
 
-        <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-6">
+        {/* One red button for the action that matters; the rest are dark so they don't compete with it. */}
+        <div data-keep-clear className="mt-10 flex flex-wrap items-center gap-x-12 gap-y-8">
           <PushButton href={email.href}>Email Juan</PushButton>
-          <PushButton href={CV_PDF_PATH} download={CV_FILE_NAME}>
-            Download CV (PDF)
-          </PushButton>
-          <PushButton href={github.href} external>
-            GitHub
-          </PushButton>
-          <PushButton href={linkedin.href} external>
-            LinkedIn
-          </PushButton>
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-5">
+            <PushButton href={CV_PDF_PATH} download={CV_FILE_NAME} tone="dark">
+              Download CV (PDF)
+            </PushButton>
+            <PushButton href={github.href} external tone="dark">
+              GitHub
+            </PushButton>
+            <PushButton href={linkedin.href} external tone="dark">
+              LinkedIn
+            </PushButton>
+          </div>
         </div>
         <p className="mt-10 text-small text-ink-3">
           Or write to <span className="font-semibold text-ink select-all">{email.handle}</span>. References available on
