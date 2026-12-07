@@ -3,6 +3,7 @@
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { type FormEvent, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react";
 import { Close } from "@/components/Icons";
+import { sectionHref } from "@/content/navigation";
 import { profile } from "@/content/profile";
 import { chatCopy, chatLimits } from "@/lib/chat/copy";
 import { parseAnswer } from "./parseAnswer";
@@ -354,7 +355,7 @@ export function ChatWidget() {
   };
 
   const jumpTo = (id: string) => {
-    window.location.hash = id;
+    window.location.assign(sectionHref(id));
     // On phones the panel covers the page, so get out of the way.
     if (window.matchMedia("(max-width: 639px)").matches) setOpen(false);
   };
@@ -514,7 +515,7 @@ export function ChatWidget() {
                           {links.map((section) => (
                             <a
                               key={section.id}
-                              href={`#${section.id}`}
+                              href={sectionHref(section.id)}
                               onClick={(event) => {
                                 event.preventDefault();
                                 jumpTo(section.id);

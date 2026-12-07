@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { navSections, sections } from "@/content/navigation";
+import { navSections, sectionHref, sections } from "@/content/navigation";
 import { profile } from "@/content/profile";
 import { CV_FILE_NAME, CV_PDF_PATH } from "@/lib/cv/file";
 import { openCommandPalette } from "./CommandPalette";
@@ -64,8 +64,8 @@ export function Nav() {
         className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-6 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]"
       >
         <a
-          href="#top"
-          aria-label={`${profile.name}, back to top`}
+          href={sectionHref("top")}
+          aria-label={`J. ${profile.lastName}, home`}
           className="tape text-small lg:justify-self-start"
           style={{ ["--tilt" as string]: "-1deg" }}
         >
@@ -78,7 +78,7 @@ export function Nav() {
             return (
               <li key={id}>
                 <a
-                  href={`#${id}`}
+                  href={sectionHref(id)}
                   aria-current={current ? "location" : undefined}
                   className={`group relative block px-2.5 py-2 text-small font-semibold font-stretch-[88%] transition-colors ${
                     current ? "text-ink" : "text-ink-2 hover:text-ink"
@@ -136,7 +136,7 @@ export function Nav() {
             {sections.map(({ id, label }) => (
               <li key={id}>
                 <a
-                  href={`#${id}`}
+                  href={sectionHref(id)}
                   onClick={() => setOpen(false)}
                   className="block border-b border-steel-dark py-3.5 text-h3 font-bold"
                 >

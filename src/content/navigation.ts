@@ -14,4 +14,12 @@ export const sections: NavSection[] = [
   { id: "contact", label: "Contact", inNav: true },
 ];
 
+/**
+ * Link to a home-page section that works from any page. From the home page itself the browser only
+ * scrolls, because the path is the same and only the fragment changes.
+ */
+export function sectionHref(id: string): string {
+  return `/#${id}`;
+}
+
 export const navSections = sections.filter((section) => section.inNav);

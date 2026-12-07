@@ -1,5 +1,14 @@
 import type { NextConfig } from "next";
+import { caseStudyPath } from "./src/content/profile";
 import { CV_PDF_PATH } from "./src/lib/cv/file";
+
+const shareImageFonts = "./node_modules/@fontsource/archivo/files/archivo-latin-{500,800}-normal.woff";
+
+/** Every route that renders a share card, so each one gets the Archivo fonts traced in. */
+const shareImageRoutes = ["", caseStudyPath, "/work/[slug]"].flatMap((page) => [
+  `${page}/opengraph-image`,
+  `${page}/twitter-image`,
+]);
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
@@ -27,8 +36,7 @@ const nextConfig: NextConfig = {
   // the social images read their Archivo fonts, and the standard CV reads its fonts and photo.
   outputFileTracingIncludes: {
     "/api/chat": ["./src/content/about-me.md"],
-    "/opengraph-image": ["./node_modules/@fontsource/archivo/files/archivo-latin-{500,800}-normal.woff"],
-    "/twitter-image": ["./node_modules/@fontsource/archivo/files/archivo-latin-{500,800}-normal.woff"],
+    ...Object.fromEntries(shareImageRoutes.map((route) => [route, [shareImageFonts]])),
     [CV_PDF_PATH]: ["./public/fonts/cv/*.woff", "./public/juan.jpg"],
   },
   turbopack: {

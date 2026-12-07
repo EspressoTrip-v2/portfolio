@@ -18,7 +18,7 @@ pnpm start      # http://localhost:3030
 
 ## Deploy to Vercel
 
-Every page route, including the share images, `robots.txt` and `sitemap.xml`, is prerendered at build time. The exceptions are `/api/chat` and `/api/cv`, which Vercel runs as Functions for the chat assistant and the CV generator.
+Every page route, including the share images, `robots.txt` and `sitemap.xml`, is prerendered at build time. The exceptions are `/api/chat` and `/api/cv`, which Vercel runs as Functions for the chat assistant and the CV generator. Link-preview bots (LinkedIn, Facebook, X, Slack) are the other exception: Next.js renders pages for them at request time, so their canonical and `og:*` URLs come from the runtime environment (see Site URL below). After a deploy, `curl -A LinkedInBot/1.0 https://www.juanbotha.com/` should show `https://www.juanbotha.com` URLs.
 
 1. In Vercel, choose **Add New → Project** and import `EspressoTrip-v2/portfolio`.
 2. Keep the detected defaults: the Next.js framework preset, `pnpm install` and `next build`. Node.js 24 is pinned through `engines` in `package.json`.
@@ -36,6 +36,13 @@ Every page route, including the share images, `robots.txt` and `sitemap.xml`, is
 
 After adding a custom domain, either make it the production domain in Vercel or set `SITE_URL` (for example `https://juanbotha.dev`) in the project's environment variables, then redeploy.
 
+**Search engine verification.** `src/config/site.ts` adds the ownership meta tags for Google Search Console and Bing Webmaster Tools. Each tag is left out until its variable is set. Set them for Production, then redeploy, because they are read at build time.
+
+| Variable                   | Value                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------- |
+| `GOOGLE_SITE_VERIFICATION` | The `content` value of Search Console's "HTML tag" method (`google-site-verification`). |
+| `BING_SITE_VERIFICATION`   | The `content` value of Bing Webmaster Tools' "HTML Meta Tag" method (`msvalidate.01`).  |
+
 **Headers.** `next.config.ts` adds `nosniff`, `DENY` framing, a strict referrer policy and a restrictive permissions policy to every response. Vercel adds HSTS itself.
 
 ## Editing content
@@ -43,6 +50,8 @@ After adding a custom domain, either make it the production domain in Vercel or 
 All copy lives in `src/content/profile.ts`, which covers the profile, experience, case study, principles, skills and projects. Section names and their order live in `src/content/navigation.ts`, which drives both the nav and the command palette.
 
 - **Add a portfolio project:** append to `projects` with a `name`, `description`, `stack` and `href`. A GitHub `href` shows "View on GitHub"; any other site shows "Visit site", and an optional `demo` adds "Try the demo". Projects render as equal cards, two to a row.
+- **Give a project its own page:** add a `page` to the project (`slug`, `seoTitle`, `metaDescription`, `tagline` for the line under the name on its share card, `lede`, `facts` and `sections`). It is served at `/work/<slug>`, its card on the home page links to it as "Read the write-up", and it joins the sitemap, the command palette and the other long reads' "More work" row. Only give a project a page when there is enough real material to fill one; a very short page counts against the site in search.
+- **Case study page:** `caseStudy.article` holds the long read at `/case-study/wyzetalk-next`; the home page's Case study section is the short version and links to it. `seoTitle`, `metaDescription` and `lede` set the page's search copy and opening, and `flowsAfter` names the section the interactive flows follow (the build fails if no section has that id).
 - **Company links:** set `links` on an `experience` entry. Each link renders with an external-link arrow.
 - **Distribution board:** the hero shows one breaker per `experience` role, oldest on the left; the newest role with `end: "Present"` is the one left switched on, so list roles newest first. Each breaker's readout uses the role's `metric` (or its `blurb`) and links to that role in Journey. Set `contractUntil` on a role to note contract work after it.
 - **Availability badge:** set `profile.available` and `profile.availability`.
@@ -51,7 +60,8 @@ All copy lives in `src/content/profile.ts`, which covers the profile, experience
 ## Features
 
 - **⌘K / Ctrl K / `/`** opens a command palette for jumping to sections, copying the email address and opening profile links.
-- `src/app/opengraph-image.tsx` generates the social share card (label-tape name and a mini distribution board) at build time. `twitter-image.tsx` reuses it.
+- `src/app/opengraph-image.tsx` generates the social share card (label-tape name and a board of cable markers) at build time, and the case study and project pages have their own. All of them draw the card through `src/lib/seo/shareImage.tsx`; each `twitter-image.tsx` reuses its page's card.
+- **Search data:** the home page carries ProfilePage, WebSite and Person JSON-LD; the case study and project pages carry Article and BreadcrumbList data (`src/lib/seo/jsonLd.ts`).
 - **Ask about Juan** is a floating chat assistant that answers visitors' questions about Juan's experience. It opens from the bottom-right launcher or from the command palette.
 
 ## Chat assistant

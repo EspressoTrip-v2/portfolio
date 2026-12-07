@@ -197,12 +197,12 @@ export function FlowTabs({ flows }: { flows: Flow[] }) {
 
   return (
     <Enclosure>
-      {/* Rocker switches */}
+      {/* Rocker switches. They wrap onto a second row rather than scroll, so every flow stays in sight in the case study's reading column. */}
       <div
         role="tablist"
         aria-label="Platform flows"
         onKeyDown={onKeyDown}
-        className="flex gap-2 overflow-x-auto px-5 pb-1 pt-7 sm:px-7"
+        className="flex flex-wrap gap-2 px-5 pb-1 pt-7 sm:px-7"
       >
         {flows.map((item, i) => {
           const selected = item.id === activeId;

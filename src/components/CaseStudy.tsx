@@ -1,11 +1,10 @@
 import { caseStudy, profile } from "@/content/profile";
-import { FlowTabs, ServiceMap } from "./CaseStudyInteractive";
+import { ServiceMap } from "./CaseStudyInteractive";
 import { Mail } from "./Icons";
 import { Section } from "./Section";
 import { MarkerList } from "./ui/CableMarker";
 import { Link } from "./ui/Link";
 import { RatingPlate } from "./ui/RatingPlate";
-import { Tape } from "./ui/Tape";
 
 export function CaseStudy() {
   return (
@@ -28,16 +27,15 @@ export function CaseStudy() {
         </div>
       </div>
 
-      <Tape as="h3" tilt={-1} className="mb-4 mt-14 text-small">
-        How it works
-      </Tape>
-      <FlowTabs flows={caseStudy.flows} />
-
       <div className="mt-10 flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
         <MarkerList label="Platform stack" items={caseStudy.stack} />
-        <Link href={profile.links.email.href} className="shrink-0">
-          <Mail /> Request a walkthrough
-        </Link>
+        <p className="flex shrink-0 flex-wrap gap-x-6 gap-y-3">
+          {/* The flows, tenancy and failure handling are told in full on the case study's own page. */}
+          <Link href={caseStudy.path}>Read the full case study</Link>
+          <Link href={profile.links.email.href}>
+            <Mail /> Request a walkthrough
+          </Link>
+        </p>
       </div>
     </Section>
   );

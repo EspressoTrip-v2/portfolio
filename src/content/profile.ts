@@ -45,6 +45,20 @@ export type Project = {
   href: string;
   /** A live demo, for a project with its own site. */
   demo?: string;
+  /** A page of its own at /work/<slug>, for projects with enough real material to fill one. */
+  page?: ProjectPage;
+};
+
+/** A project's own page: search copy, the opening, a facts plate and the long read. */
+export type ProjectPage = {
+  slug: string;
+  seoTitle: string;
+  metaDescription: string;
+  /** One short line under the name on the share card. */
+  tagline: string;
+  lede: string;
+  facts: { label: string; value: string }[];
+  sections: ArticleSection[];
 };
 
 export type ServiceLane = "edge" | "core" | "worker";
@@ -63,6 +77,23 @@ export type Flow = {
   steps: { actor: string; text: string }[];
   backoff?: number[];
 };
+
+/** One section of a long-form page: an anchor id, a heading and its paragraphs. */
+export type ArticleSection = {
+  id: string;
+  title: string;
+  paragraphs: string[];
+};
+
+/** A link to one section of a long read, as the contents row and the section rail list it. */
+export type SectionLink = Pick<ArticleSection, "id" | "title">;
+
+/**
+ * The full case study's own page. Declared up here because `experience` links to it and is declared
+ * before `caseStudy`. next.config.ts imports it too, so this file stays free of imports: anything it imported
+ * would be loaded with the config.
+ */
+export const caseStudyPath = "/case-study/wyzetalk-next";
 
 /** Where Juan is based. The display strings below and the JSON-LD address are all built from this. */
 const address = { locality: "Plettenberg Bay", region: "Western Cape", country: "ZA", countryName: "South Africa" };
@@ -279,7 +310,7 @@ export const experience: Role[] = [
       "Kubernetes",
     ],
     metric: { value: "Greenfield", label: "multi-tenant platform rebuild" },
-    caseStudy: "#case-study",
+    caseStudy: caseStudyPath,
   },
   {
     role: "Senior Developer",
@@ -369,6 +400,14 @@ export const earlier: EarlierRole[] = [
 export const caseStudy = {
   name: "Wyzetalk Next",
   period: "2022 – 2025",
+  /** The full case study's own page. The home page shows a short version that links here. */
+  path: caseStudyPath,
+  /** The full page's opening. The summary's last sentence opens "The rebuild" there instead. */
+  lede: "A ground-up rebuild of a frontline employee-communication product as a multi-tenant platform: each customer gets its own subdomain, identity realm and database.",
+  /** Search and link-preview copy for the full page. */
+  seoTitle: "Wyzetalk Next: multi-tenant platform case study",
+  metaDescription:
+    "How I led the rebuild of Wyzetalk as a multi-tenant, event-driven TypeScript platform: 14 services, a database per tenant, RabbitMQ retries and 880+ tests.",
   summary:
     "A ground-up rebuild of a frontline employee-communication product as a multi-tenant platform. Each customer gets its own subdomain, identity realm and database. Admins target posts at audience segments, and employees get a personalised feed with comments, reactions, notifications and support.",
   metrics: [
@@ -540,6 +579,62 @@ export const caseStudy = {
     "Skaffold",
     "Vitest",
   ],
+  /** The section of the long read that the interactive flows follow on the full page. */
+  flowsAfter: "feed",
+  /** The full page's long read, taken from about-me.md. */
+  article: [
+    {
+      id: "rebuild",
+      title: "The rebuild",
+      paragraphs: [
+        "Admins target posts at audience segments, and employees get a personalised feed with comments, reactions, notifications and support.",
+        "I led and architected the ground-up rebuild of Wyzetalk's product as a multi-tenant, event-driven TypeScript platform. I was technical lead for a team of 7+ engineers and wrote effectively all of the backend code.",
+        "The platform runs as 14 services: public tenant lookup, a delivery-report webhook, users and invites, a content CMS with drafts, approvals, moderation and Google Gemini writing assist, the employee read API for the feed, comments, reactions and directory, an audience segmentation engine, a notification centre, a helpdesk bridged to Jira, central logging and analytics, image handling, bulk import, and email, push and SMS workers.",
+        "Every service is built on a shared platform library I wrote: typed RabbitMQ publishers and consumers, the retry and dead-letter topology, tenant-aware authentication middleware, per-tenant database pools, and Keycloak, Kubernetes, Mongoose and Redis helpers.",
+      ],
+    },
+    {
+      id: "tenancy",
+      title: "Tenants isolated by design",
+      paragraphs: [
+        "Each customer gets its own subdomain, its own Keycloak identity realm and its own database, and Redis keys carry a tenant prefix. Tenants are kept apart by the architecture rather than by query filters.",
+        "Creating a tenant is a choreographed saga with no central orchestrator. The profile service publishes a tenant-create event, the import service creates the identity realm, and six services build their per-tenant models and search indexes in response.",
+      ],
+    },
+    {
+      id: "failures",
+      title: "Failure handling designed in",
+      paragraphs: [
+        "A failed message goes to a TTL retry queue for that attempt, and when the TTL expires a dead-letter exchange routes it back. Backoff is exponential: 2, 4, 8, 16 and 32 seconds.",
+        "Version conflicts from optimistic concurrency take a separate, fixed 2-second loop. After the last attempt the message is acknowledged and a consumer-error event goes to central logging, so nothing fails silently.",
+      ],
+    },
+    {
+      id: "feed",
+      title: "One query per feed read",
+      paragraphs: [
+        "I rebuilt audience segmentation on Redis set algebra, with AND, OR and NOT rules over employee attributes. That removed the bottlenecks that slowed imports in the legacy filter.",
+        "Posts are stored once and targeted at segments. When an audience changes, only the subscribe and unsubscribe deltas are published, and BullMQ workers update per-user subscription sets. Each feed read is then a single RediSearch query, with full-text search.",
+        "Bulk import uses the same workers. One upload can onboard thousands of employees: identities are split into chunks of 100 for workers with concurrency caps, rate limits and exponential backoff, so the identity provider is never overloaded. Progress is tracked and failed chunks can be retried.",
+      ],
+    },
+    {
+      id: "quality",
+      title: "Contracts, tests and portability",
+      paragraphs: [
+        "Services agree on typed contracts before implementation: shared TypeScript event interfaces, and an OpenAPI spec for every service, enforced at runtime.",
+        "880+ integration tests in standardised Vitest and Supertest suites run against in-memory MongoDB replica sets and Redis Stack rather than mocks, because mocks hide the defects that matter.",
+        "Email, push, SMS and AI sit behind adapter interfaces, which keeps the platform portable across Azure, AWS, IBM Cloud and GCP. The UI ships in 9 languages.",
+      ],
+    },
+    {
+      id: "local-platform",
+      title: "A one-command local platform",
+      paragraphs: [
+        "One command starts the whole platform locally: Minikube sized like the production VM, Skaffold hot reload, HashiCorp Vault and Consul for secrets, Keycloak via Helm, MongoDB replica sets, and Redis and RabbitMQ in Docker Compose. An internal CLI handles Kubernetes manifests, sealed secrets and releases.",
+      ],
+    },
+  ] satisfies ArticleSection[],
 };
 
 export const principles = [
@@ -659,6 +754,62 @@ export const projects: Project[] = [
     stack: ["TypeScript", "React", "Vite", "Tailwind CSS", "Playwright"],
     href: "https://www.getwrenchease.com",
     demo: "https://demo.getwrenchease.com",
+    page: {
+      slug: "wrenchease",
+      seoTitle: "WrenchEase: workshop management system",
+      tagline: "Workshop management system",
+      metaDescription:
+        "WrenchEase is my own product: workshop management for small vehicle repair workshops, built in TypeScript and React for shared iPads, with 250+ tests.",
+      lede: "My own product: a workshop management system for small, independent vehicle repair workshops, from job card to invoice.",
+      facts: [
+        { label: "Role", value: "Founder" },
+        { label: "Since", value: "Apr 2026" },
+        { label: "Built for", value: "Shared iPads" },
+        { label: "Tests", value: "250+" },
+        { label: "Accessibility checks", value: "WCAG 2.2 A and AA" },
+        { label: "Status", value: "Live demo" },
+      ],
+      sections: [
+        {
+          id: "product",
+          title: "From intake to invoice",
+          paragraphs: [
+            "WrenchEase covers a job's life in a small workshop: job cards that an admin creates and assigns and that mechanics work through, stock that drops as parts are used, messages between admins and mechanics about each job card, invoices sent to the customer by email or WhatsApp, and each workshop's own branding on every screen.",
+            'I built the whole product: sign-in by name and PIN on a shared device, My jobs for mechanics, the admin\'s job board with "Your turn" to-dos, job cards with tasks, parts, messages and review, customers and their vehicles, stock with low-stock alerts, receiving, corrections with a reason and a stock audit as a PDF, suppliers, staff, invoices and white-label branding settings.',
+            "It aims to cost far less to run than commercial workshop systems, and to be easy to use for mechanics who aren't confident with technology.",
+          ],
+        },
+        {
+          id: "workshop-floor",
+          title: "Designed for the workshop floor",
+          paragraphs: [
+            'The app runs on shared iPads used in short bursts, often with dirty or gloved hands. That means large touch targets, plain words, and "Show me how" walkthroughs that guide mechanics and admins through every part of the workshop.',
+          ],
+        },
+        {
+          id: "testing",
+          title: "Tested in the browser it runs on",
+          paragraphs: [
+            "250+ unit and browser tests run with Playwright on WebKit, iPad Safari's engine, as well as Chromium, with axe accessibility checks to WCAG 2.2 A and AA.",
+          ],
+        },
+        {
+          id: "workflow",
+          title: "Built with AI coding agents, under review",
+          paragraphs: [
+            "I built it with Claude Code under a plan, build, review and walkthrough workflow I designed, so every change is planned, reviewed and validated before it is committed.",
+          ],
+        },
+        {
+          id: "architecture",
+          title: "Cheap to run by design",
+          paragraphs: [
+            "The front end is static files in a pnpm monorepo that any web server can serve; the backend will be a separate app. These decisions are recorded as architecture decision records, and the app also runs on a local Minikube cluster with Skaffold.",
+            "Today the whole product runs as a live demo in the browser on sample data. The backend comes next.",
+          ],
+        },
+      ],
+    },
   },
   {
     name: "concept-application",
@@ -673,6 +824,45 @@ export const projects: Project[] = [
       "Merged contributions to PowerSync's open-source sync service, which keeps on-device SQLite in sync with Postgres, MongoDB and MySQL. Contributions include SDK reporting, client analytics, replication replicas and a JWT handling fix.",
     stack: ["TypeScript", "Node.js", "PostgreSQL", "MongoDB", "MySQL"],
     href: "https://github.com/powersync-ja/powersync-service",
+    page: {
+      slug: "powersync-service",
+      seoTitle: "PowerSync Service: open-source contributions",
+      tagline: "Open-source contributions",
+      metaDescription:
+        "My merged contributions to PowerSync's open-source sync service: SDK connection reporting on MongoDB and Postgres, client analytics and replication fixes.",
+      lede: "Merged contributions to PowerSync's open-source sync service, which keeps on-device SQLite in sync with Postgres, MongoDB, MySQL and SQL Server.",
+      facts: [
+        { label: "Role", value: "Senior Backend Engineer, JourneyApps" },
+        { label: "Period", value: "Apr 2025 – Apr 2026" },
+        { label: "Code", value: "Open source" },
+        { label: "Storage", value: "MongoDB and Postgres" },
+      ],
+      sections: [
+        {
+          id: "reporting",
+          title: "SDK and client-connection reporting",
+          paragraphs: [
+            "I designed a typed event engine and a storage-agnostic reporting interface, with both MongoDB and Postgres implementations and their migrations, and hooked connect and disconnect events into both sync transports: WebSocket over RSocket, and HTTP streaming.",
+            "Each connection records the client, the user, the SDK version parsed from the user agent, token expiry and timing. The storage tests run the same suite against both MongoDB and Postgres.",
+          ],
+        },
+        {
+          id: "analytics",
+          title: "Client analytics",
+          paragraphs: [
+            "Client analytics followed: cursor-paginated queries, daily, weekly and monthly unique-user and per-SDK breakdowns, and cleanup of old data.",
+            "On the PowerSync Cloud side I built the reporting module and the management API's report routes, so the business could see SDK adoption, versions and connection behaviour.",
+          ],
+        },
+        {
+          id: "fixes",
+          title: "Replication and token fixes",
+          paragraphs: [
+            "Quieter replication-lock handling, so replica pods waiting for the lock no longer flood the logs, and a fix that makes sure the JWT sub claim is always a string, with tests.",
+          ],
+        },
+      ],
+    },
   },
   {
     name: "https-proxy-socket",
@@ -682,3 +872,44 @@ export const projects: Project[] = [
     href: "https://github.com/journeyapps/https-proxy-socket",
   },
 ];
+
+/** The path of a project's own page. */
+export function projectPath(slug: string): string {
+  return `/work/${slug}`;
+}
+
+/** A project that has its own page, with that page's content alongside it. */
+export type ProjectWithPage = Project & { page: ProjectPage };
+
+/** Every project that has its own page, in the order the home page lists them. */
+export function projectsWithPages(): ProjectWithPage[] {
+  return projects.filter((project): project is ProjectWithPage => project.page !== undefined);
+}
+
+/** The project whose page lives at /work/<slug>, if there is one. */
+export function findProjectPage(slug: string): ProjectWithPage | undefined {
+  return projectsWithPages().find((project) => project.page.slug === slug);
+}
+
+/** Whether a project link goes to a GitHub repository rather than the project's own site. */
+export function isGitHubUrl(href: string): boolean {
+  return href.startsWith("https://github.com/");
+}
+
+/** The words on a project's main link: GitHub repositories and the project's own sites read differently. */
+export function projectLinkLabel(href: string): string {
+  if (isGitHubUrl(href)) return "View on GitHub";
+  return "Visit site";
+}
+
+/** A long-form page on the site: the case study or a project's own page. */
+export type WriteUp = { name: string; path: string };
+
+/** Every long-form page, the case study first. The sitemap, the command palette and "More work" list these. */
+export function writeUps(): WriteUp[] {
+  const projectPages = projectsWithPages().map((project) => ({
+    name: project.name,
+    path: projectPath(project.page.slug),
+  }));
+  return [{ name: caseStudy.name, path: caseStudy.path }, ...projectPages];
+}

@@ -1,13 +1,9 @@
-import { profile, projects } from "@/content/profile";
+import { isGitHubUrl, profile, projectLinkLabel, projectPath, projects } from "@/content/profile";
 import { GitHub } from "./Icons";
 import { Section } from "./Section";
 import { MarkerList } from "./ui/CableMarker";
 import { Link } from "./ui/Link";
 import { Rivets } from "./ui/RatingPlate";
-
-function onGitHub(href: string) {
-  return href.startsWith("https://github.com/");
-}
 
 /** Projects as nameplates riveted to the steel. */
 export function Portfolio() {
@@ -26,7 +22,7 @@ export function Portfolio() {
           >
             <Rivets />
             <h3 className="flex items-center gap-2 text-h3 font-extrabold font-stretch-[85%]">
-              {onGitHub(project.href) && <GitHub className="shrink-0 text-ink-2" />}
+              {isGitHubUrl(project.href) && <GitHub className="shrink-0 text-ink-2" />}
               {project.name}
             </h3>
             <p className="mt-3 flex-1 text-small text-ink-2">{project.description}</p>
@@ -34,8 +30,9 @@ export function Portfolio() {
               <MarkerList label={`Technologies in ${project.name}`} items={project.stack} />
             </div>
             <p className="mt-5 flex flex-wrap gap-x-4 gap-y-2">
+              {project.page && <Link href={projectPath(project.page.slug)}>Read the write-up</Link>}
               <Link href={project.href} external>
-                {onGitHub(project.href) ? "View on GitHub" : "Visit site"}
+                {projectLinkLabel(project.href)}
               </Link>
               {project.demo && (
                 <Link href={project.demo} external>

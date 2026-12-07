@@ -46,3 +46,6 @@ next-env.d.ts
 
 # plans
 /plans/
+
+# Browser-testing tool output
+.playwright-mcp

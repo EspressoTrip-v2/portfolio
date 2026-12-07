@@ -4,8 +4,8 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { openChat } from "@/components/chat/ChatWidget";
 import { Screws } from "@/components/ui/Enclosure";
-import { sections } from "@/content/navigation";
-import { profile, projects } from "@/content/profile";
+import { sectionHref, sections } from "@/content/navigation";
+import { profile, projects, writeUps } from "@/content/profile";
 import { CV_FILE_NAME, CV_PDF_PATH } from "@/lib/cv/file";
 
 const OPEN_EVENT = "command-palette:open";
@@ -55,8 +55,15 @@ export function CommandPalette() {
         label: section.label,
         hint: `#${section.id}`,
         run: () => {
-          window.location.hash = section.id;
+          window.location.assign(sectionHref(section.id));
         },
+      })),
+      ...writeUps().map((writeUp) => ({
+        id: `page-${writeUp.path}`,
+        group: "Navigate" as const,
+        label: `Read: ${writeUp.name}`,
+        hint: writeUp.path,
+        run: () => window.location.assign(writeUp.path),
       })),
       {
         id: "ask",
